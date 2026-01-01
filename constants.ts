@@ -13,7 +13,7 @@ Rules:
 4. Stock Type: If "(Reserve)" or "(Резервований)" is present, it's a private stock (isReserve: true).
 5. Quantity: "1x", "-1x", "30х". If negative, the number represents items removed.
 6. Language: Identify if the log is English, Ukrainian, or Russian.
-7. Items: Map items to standard Foxhole Wiki (foxhole.gg) terminology where possible.
+7. Items: Map items to standard Foxhole Wiki (https://foxhole.wiki.gg/) terminology where possible.
 
 Return ONLY a JSON array of objects with the following schema:
 {

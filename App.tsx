@@ -1,15 +1,32 @@
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { LogEntry } from './types';
 import { analyzeScreenshot } from './services/geminiService';
 import FileUploader from './components/FileUploader';
 import LogTable from './components/LogTable';
 import Dashboard from './components/Dashboard';
+import LandingPage from './components/LandingPage';
 
 const App: React.FC = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return localStorage.getItem('deepagent_auth') === 'true';
+  });
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem('deepagent_auth', isAuthenticated.toString());
+  }, [isAuthenticated]);
+
+  const handleLogin = () => {
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setLogs([]);
+  };
 
   const handleUpload = useCallback(async (base64: string) => {
     setIsAnalyzing(true);
@@ -19,7 +36,6 @@ const App: React.FC = () => {
       if (results.length === 0) {
         setError("No log entries detected in image. Please ensure the screenshot is clear.");
       } else {
-        // Append unique logs (simplified deduplication by rawText)
         setLogs(prev => {
           const existingTexts = new Set(prev.map(l => l.rawText));
           const newLogs = results.filter(l => !existingTexts.has(l.rawText));
@@ -38,6 +54,10 @@ const App: React.FC = () => {
     setLogs([]);
     setError(null);
   };
+
+  if (!isAuthenticated) {
+    return <LandingPage onLogin={handleLogin} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-200 selection:bg-blue-500/30">
@@ -60,7 +80,13 @@ const App: React.FC = () => {
                 Clear Database
               </button>
             )}
-            <div className="px-3 py-1 bg-[#222] border border-[#333] rounded-full text-[10px] text-gray-400">
+            <button 
+              onClick={handleLogout}
+              className="text-[10px] bg-[#222] border border-[#333] hover:border-gray-500 px-3 py-1 rounded-full text-gray-400 transition-all uppercase tracking-widest font-bold"
+            >
+              Disconnect
+            </button>
+            <div className="px-3 py-1 bg-[#222] border border-[#333] rounded-full text-[10px] text-gray-400 hidden sm:block">
               V 1.0.4 PROXY-ALPHA
             </div>
           </div>
@@ -69,7 +95,7 @@ const App: React.FC = () => {
 
       <main className="max-w-7xl mx-auto px-8 py-12">
         {/* Header Section */}
-        <div className="mb-12 text-center">
+        <div className="mb-12 text-center animate-in fade-in slide-in-from-top-4 duration-1000">
           <h2 className="text-3xl font-bold text-white mb-4">Stockpile Intelligence Analysis</h2>
           <p className="text-gray-400 max-w-2xl mx-auto leading-relaxed">
             Upload screenshots of your Colonial or Warden storage logs. 

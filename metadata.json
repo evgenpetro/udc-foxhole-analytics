@@ -1,7 +1,5 @@
 {
   "name": "DeepAgent: Foxhole Logistics Analyzer",
   "description": "An advanced OCR and analytics tool for Foxhole game storage logs, supporting English, Ukrainian, and Russian text recognition.",
-  "requestFramePermissions": [
-    "camera"
-  ]
+  "requestFramePermissions": []
 }
